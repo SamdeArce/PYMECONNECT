@@ -46,3 +46,27 @@ h1 { font-size: 2rem; margin: .2rem 0 1rem; } h2 { font-size: 1.15rem; margin: 0
 label { display: grid; gap: .3rem; font-weight: 700; }
 .trampa { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 .msg.ok { color: var(--ok); } .msg.error { color: var(--mal); } .msg { margin: 0; font-weight: 700; }
+
+/* ── Flujo de guardado (registro y Mi negocio) ───────────────────── */
+.fg-pasos { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; margin: .8rem 0 1rem; padding: 0; counter-reset: paso; }
+.fg-pasos li { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .7rem .3rem .3rem; border: 1px solid var(--line); border-radius: 99px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.fg-pasos li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--soft); font-size: .72rem; }
+.fg-pasos li.actual { border-color: var(--brown); color: var(--ink); }
+.fg-pasos li.actual span { background: var(--brown); color: var(--page); }
+.fg-pasos li.hecho { border-color: var(--ok); color: var(--ok); }
+.fg-pasos li.hecho span { background: var(--ok); color: #fff; }
+.fg-pasos li.fallo { border-color: var(--mal); color: var(--mal); }
+.fg-pasos li.fallo span { background: var(--mal); color: #fff; }
+.fg-resumen { display: grid; gap: .5rem; margin: .8rem 0; }
+.fg-resumen > div { display: grid; grid-template-columns: minmax(8rem, 12rem) 1fr; gap: .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+.fg-resumen dt { font-weight: 700; color: var(--muted); font-size: .85rem; }
+.fg-resumen dd { margin: 0; overflow-wrap: anywhere; }
+.fg-revision { border-color: var(--brown); }
+.fg-codigo code { font-size: 1.4rem; font-weight: 800; letter-spacing: .08em; padding: .3rem .6rem; border-radius: 8px; background: var(--soft); }
+.lg-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: .4rem 0 .6rem; }
+.lg-tipo button { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.lg-tipo button.activo { border-color: var(--brown); background: var(--cream); color: var(--brown-dark); }
+.lg-revision h2 { font-size: 1.15rem; margin: .4rem 0; }
+.lg-acciones { display: grid; grid-template-columns: 1fr 2fr; gap: .6rem; }
+.lg-secundario { min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 640px) { .fg-resumen > div { grid-template-columns: 1fr; gap: .1rem; } .lg-acciones { grid-template-columns: 1fr; } }
