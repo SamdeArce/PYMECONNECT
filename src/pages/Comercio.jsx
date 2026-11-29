@@ -43,7 +43,7 @@ export default function Comercio() {
   const wa = (n.whatsapp || "").replace(/\D/g, "");
   const mapa = n.latitud && n.longitud
     ? `https://www.google.com/maps/dir/?api=1&destination=${n.latitud},${n.longitud}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n.direccion)}`;
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(n.direccion || n.nombre)}`;
 
   const icono = iconoCat(cats.find((c) => c.slug === n.categoria_slug)?.icono);
 
@@ -61,7 +61,7 @@ export default function Comercio() {
           <p className="muted">{n.categoria}{n.verificado && " · ✔ Verificado"}</p>
           <span className={`estado ${n.abierto_ahora ? "abierto" : "cerrado"}`}>{n.abierto_ahora ? "Abierto ahora" : "Cerrado"}</span>
           {n.descripcion && <p className="dr-ficha-desc">{n.descripcion}</p>}
-          <p>📍 {n.direccion}</p>
+          {n.direccion && <p>📍 {n.direccion}</p>}
 
           <div className="acciones-fila">
             {tel && <a className="btn btn-primario" href={`tel:${tel}`}>📞 Llamar</a>}
@@ -78,6 +78,7 @@ export default function Comercio() {
         <aside className="dr-ficha-lado">
           <section className="dr-caja">
             <h2>Horario</h2>
+            {horarios.length === 0 && <p className="muted">Horario por confirmar con el comercio.</p>}
             <ul className="lista">
               {horarios.map((h) => (
                 <li key={h.id}><span>{DIAS[h.dia_semana]}</span><span>{h.cerrado ? "Cerrado" : `${hora(h.abre)} – ${hora(h.cierra)}`}</span></li>
