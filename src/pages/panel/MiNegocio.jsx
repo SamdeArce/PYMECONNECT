@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useOutletContext } from "react-router-dom";
+import { Link, useOutletContext } from "react-router-dom";
 import { supabase } from "../../supabase.js";
 import { useAuth } from "../../auth.jsx";
 import Icono from "../../components/Icono.jsx";
 import MapaPicker from "../../components/MapaPicker.jsx";
+import FlujoGuardado, { Resumen } from "../../components/FlujoGuardado.jsx";
 import { subir, IMAGENES, BUCKET_FOTOS, limpiar, soloDigitos, telefonoOk } from "../../lib/archivos.js";
 
 const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
@@ -19,7 +20,9 @@ export default function MiNegocio() {
   const [cats, setCats] = useState([]);
   const [horas, setHoras] = useState(horarioBase());
   const [msg, setMsg] = useState({ tipo: "", texto: "" });
-  const [guardando, setGuardando] = useState(false);
+  const [etapa, setEtapa] = useState("editando");   // editando | revision | subiendo | guardado | error
+  const [guardadoId, setGuardadoId] = useState(null);
+  const guardando = etapa === "subiendo";
   const [subiendo, setSubiendo] = useState("");
 
   useEffect(() => { supabase?.from("categorias").select("id,nombre").order("id").then(({ data }) => setCats(data || [])); }, []);
@@ -44,8 +47,10 @@ export default function MiNegocio() {
   }, [d.cargando, n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!f) return <p className="muted" role="status">Cargando…</p>;
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const setH = (i, k, v) => setHoras(horas.map((h) => (h.dia_semana === i ? { ...h, [k]: v } : h)));
+  // Cualquier cambio vuelve a "Datos capturados": hay que revisarlos otra vez antes de subir
+  const editar = () => { if (etapa !== "editando" && etapa !== "subiendo") setEtapa("editando"); };
+  const set = (k) => (e) => { editar(); setF({ ...f, [k]: e.target.value }); };
+  const setH = (i, k, v) => { editar(); setHoras(horas.map((h) => (h.dia_semana === i ? { ...h, [k]: v } : h))); };
 
   async function archivo(campo, file, etiqueta) {
     if (!file) return;
@@ -53,8 +58,9 @@ export default function MiNegocio() {
     const r = await subir(BUCKET_FOTOS, user.id, file, { tipos: IMAGENES, maxMB: 5 });
     setSubiendo("");
     if (r.error) return setMsg({ tipo: "error", texto: `${etiqueta}: ${r.error}` });
+    editar();
     setF((p) => ({ ...p, [campo]: r.url }));
-    setMsg({ tipo: "ok", texto: `${etiqueta} lista. Pulsa “Guardar cambios” para publicarla.` });
+    setMsg({ tipo: "ok", texto: `${etiqueta} lista. Pulsa “Revisar cambios” y luego “Subir” para publicarla.` });
   }
 
   function validar() {
@@ -70,48 +76,81 @@ export default function MiNegocio() {
     return "";
   }
 
-  async function guardar(e) {
+  // Paso 1 → 2: validar y mostrar el resumen de lo que se va a subir
+  function revisar(e) {
     e.preventDefault();
-    if (guardando) return;
     const problema = validar();
     if (problema) return setMsg({ tipo: "error", texto: problema });
-    setGuardando(true); setMsg({ tipo: "", texto: "" });
+    setMsg({ tipo: "", texto: "" });
+    setEtapa("revision");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-    // Solo las columnas permitidas (la BD además bloquea verificado y propietario_id)
+  // Paso 2 → 3 → 4: la función segura guardar_mi_negocio valida otra vez y guarda comercio + horario
+  async function subirDatos() {
+    if (guardando) return;
+    setEtapa("subiendo"); setMsg({ tipo: "", texto: "" });
     const datos = {
-      nombre: limpiar(f.nombre), categoria_id: Number(f.categoria_id), descripcion: limpiar(f.descripcion) || null,
-      direccion: limpiar(f.direccion), telefono: soloDigitos(f.telefono), whatsapp: soloDigitos(f.whatsapp) || null,
-      redes_sociales: limpiar(f.redes) || null, foto_url: f.foto_url || null, logo_url: f.logo_url || null,
-      latitud: f.latitud, longitud: f.longitud,
+      nombre: limpiar(f.nombre), categoria_id: String(f.categoria_id), descripcion: limpiar(f.descripcion),
+      direccion: limpiar(f.direccion), telefono: soloDigitos(f.telefono), whatsapp: soloDigitos(f.whatsapp),
+      redes_sociales: limpiar(f.redes), foto_url: f.foto_url || null, logo_url: f.logo_url || null,
+      latitud: f.latitud ?? null, longitud: f.longitud ?? null,
+      horarios: horas.map((h) => ({ dia_semana: h.dia_semana, abre: h.abre, cierra: h.cierra, cerrado: h.cerrado })),
     };
-    let id = n?.id, error;
-    if (id) ({ error } = await supabase.from("comercios").update(datos).eq("id", id));
-    else {
-      const r = await supabase.from("comercios").insert({ ...datos, propietario_id: user.id }).select("id").single();
-      error = r.error; id = r.data?.id;
+    const { data, error } = await supabase.rpc("guardar_mi_negocio", { p: datos });
+    if (error) {
+      console.error("[mi negocio]", error);
+      setEtapa("error");
+      const falta = error.code === "PGRST202" || /guardar_mi_negocio/.test(error.message || "");
+      return setMsg({ tipo: "error", texto: falta
+        ? "La base de datos aún no tiene instalado el flujo de guardado (supabase/flujo_registro_automatico.sql)."
+        : error.message && error.code === "P0001" ? error.message + "." : "No pudimos subir los datos. Intenta de nuevo." });
     }
-    if (!error && id) {
-      ({ error } = await supabase.from("horarios").upsert(
-        horas.map((h) => ({ comercio_id: id, dia_semana: h.dia_semana, abre: h.cerrado ? null : h.abre, cierra: h.cerrado ? null : h.cierra, cerrado: h.cerrado })),
-        { onConflict: "comercio_id,dia_semana" }));
-    }
-    setGuardando(false);
-    if (error) { console.error("[mi negocio]", error); return setMsg({ tipo: "error", texto: "No pudimos guardar los cambios. Intenta de nuevo." }); }
-    setMsg({ tipo: "ok", texto: "Cambios guardados." });
+    setGuardadoId(data?.id || null);
+    setEtapa("guardado");
+    setMsg({ tipo: "ok", texto: data?.en_directorio ? "Datos guardados en la base de datos. Tu negocio ya se ve en el directorio." : "Datos guardados en la base de datos." });
     d.recargar();
   }
 
   return (
-    <form onSubmit={guardar} noValidate>
+    <form onSubmit={revisar} noValidate>
       <div className="pn-cabecera">
         <div>
           <p className="pn-fecha">MI NEGOCIO</p>
           <h1>Información del negocio</h1>
           <p className="muted">Mantén tus datos actualizados para que puedan encontrarte.</p>
         </div>
-        <button type="submit" className="pn-btn-oscuro" disabled={guardando || !!subiendo}>{guardando ? "Guardando…" : "Guardar cambios"}</button>
+        <button type="submit" className="pn-btn-oscuro" disabled={guardando || !!subiendo}>Revisar cambios</button>
       </div>
+      <FlujoGuardado etapa={etapa} />
       <div aria-live="polite" className="pn-aviso-zona">{msg.texto && <p className={`msg ${msg.tipo}`} role={msg.tipo === "error" ? "alert" : undefined}>{msg.texto}</p>}</div>
+      {etapa === "guardado" && guardadoId && (
+        <p><Link className="pn-link" to={`/comercio/${guardadoId}`} target="_blank" rel="noreferrer">Ver mi negocio en el directorio →</Link></p>
+      )}
+
+      {(etapa === "revision" || etapa === "subiendo" || etapa === "error") && (
+        <section className="pn-card fg-revision" aria-labelledby="t-rev">
+          <h2 id="t-rev">Datos listos para subir</h2>
+          <p className="muted">Revisa la información. Al pulsar “Subir” se guarda en la base de datos y se actualiza el directorio.</p>
+          <Resumen filas={[
+            ["Nombre", limpiar(f.nombre)],
+            ["Categoría", cats.find((c) => String(c.id) === String(f.categoria_id))?.nombre],
+            ["Descripción", limpiar(f.descripcion)],
+            ["Dirección", limpiar(f.direccion)],
+            ["Teléfono", soloDigitos(f.telefono)],
+            ["WhatsApp", soloDigitos(f.whatsapp)],
+            ["Redes sociales", limpiar(f.redes)],
+            ["Horario", ORDEN.map((i) => `${DIAS[i].slice(0, 3)} ${horas[i].cerrado ? "cerrado" : `${horas[i].abre}–${horas[i].cierra}`}`).join(" · ")],
+            ["Fotografía", f.foto_url ? "Sí" : "No"],
+            ["Ubicación", f.latitud ? `${f.latitud}, ${f.longitud}` : "Sin marcar"],
+          ]} />
+          <div className="pn-botones">
+            <button type="button" className="btn btn-borde" disabled={guardando} onClick={() => setEtapa("editando")}>Seguir editando</button>
+            <button type="button" className="pn-btn-oscuro" disabled={guardando} onClick={subirDatos}>
+              {guardando ? "Subiendo…" : etapa === "error" ? "Intentar de nuevo" : "Subir"}</button>
+          </div>
+        </section>
+      )}
 
       <section className="pn-card pn-form">
         <label className="pn-campo"><span>Nombre del negocio *</span><input className="campo" value={f.nombre} onChange={set("nombre")} maxLength={120} /></label>
@@ -161,7 +200,7 @@ export default function MiNegocio() {
       <section className="pn-card" aria-labelledby="t-ubi">
         <h2 id="t-ubi">Ubicación en el mapa</h2>
         <p className="muted">Arrastra el marcador (o toca el mapa) para ajustar la ubicación exacta.</p>
-        <MapaPicker lat={f.latitud} lng={f.longitud} onChange={(la, lo) => setF((p) => ({ ...p, latitud: la, longitud: lo }))} />
+        <MapaPicker lat={f.latitud} lng={f.longitud} onChange={(la, lo) => { editar(); setF((p) => ({ ...p, latitud: la, longitud: lo })); }} />
         <small className="muted">{f.latitud ? `Coordenadas: ${f.latitud}, ${f.longitud}` : "Aún no has marcado la ubicación."}</small>
       </section>
     </form>

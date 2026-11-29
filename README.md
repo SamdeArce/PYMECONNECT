@@ -27,3 +27,31 @@ Nota: la protección de rutas en el navegador es solo UX; la seguridad real es R
 
 ## Diseño del login
 `src/pages/login.css` (bloque "Login v2", todo bajo `.lg-v2`) usa la foto `src/assets/fondo-cafe.jpg` como fondo. Para cambiarla, reemplaza ese archivo. Registro aún usa el diseño anterior.
+
+## Datos reales de las entrevistas
+`supabase/entrevistas_datos_reales.sql` carga los 12 comercios del "Registro de entrevistas a comercios locales":
+crea la tabla `entrevistas`, una cuenta de comerciante por negocio (`<negocio>@pymeconnect.test`, ya confirmada),
+su comercio, su catálogo (productos mencionados, sin precio) y la entrevista. Es idempotente.
+
+1. Abre el archivo, cambia `CAMBIA_ESTA_CLAVE` por la contraseña inicial de esas cuentas.
+2. Pégalo en Supabase → SQL Editor → Run. Al final muestra una tabla de comprobación (12 filas).
+3. Las respuestas se consultan en `/#/admin/entrevistas` (solo administradores).
+
+Solo se cargan datos reales: 8 entrevistas con respuestas y, para Alcormia Coffee, Centro de Nutrición Mora,
+Dulces y Botanas Vale y Fresty, únicamente las observaciones del equipo (las "respuestas simuladas" del borrador no se cargan).
+
+## Flujo automático de registro y guardado
+`supabase/flujo_registro_automatico.sql` (ejecutar una vez en el SQL Editor; es idempotente):
+
+- **Registro** (`/#/registro`): el usuario captura sus datos → los revisa → "Confirmar y subir". Supabase crea su perfil
+  (nombre, apellidos, teléfono, correo) con el trigger `pc_registrar_usuario`; si es comerciante, también su negocio,
+  que aparece de inmediato en el directorio.
+- **Administradores**: se registran eligiendo "Soy administrador" y escribiendo un **código de invitación** que genera otro
+  administrador en `/#/admin/usuarios` → "Invitar administrador" (un solo uso, caduca en 48 h, guardado como hash).
+  El primer administrador se sigue creando a mano (ver arriba).
+- **Mi negocio** (`/#/panel/negocio`): "Revisar cambios" → "Subir". La función `guardar_mi_negocio` valida todo en la base
+  y guarda comercio + horario en una sola operación.
+- **Seguridad**: el rol lo decide la base (nunca el navegador); un usuario no puede cambiarse rol/estado ni verificar su
+  negocio; las imágenes solo se aceptan del bucket `fotos-comercios` y de la carpeta del propio usuario.
+
+Orden recomendado: primero `flujo_registro_automatico.sql`, después `entrevistas_datos_reales.sql`.
