@@ -101,10 +101,16 @@ export default function MiNegocio() {
     if (error) {
       console.error("[mi negocio]", error);
       setEtapa("error");
-      const falta = error.code === "PGRST202" || /guardar_mi_negocio/.test(error.message || "");
-      return setMsg({ tipo: "error", texto: falta
-        ? "La base de datos aún no tiene instalado el flujo de guardado (supabase/flujo_registro_automatico.sql)."
-        : error.message && error.code === "P0001" ? error.message + "." : "No pudimos subir los datos. Intenta de nuevo." });
+      // PGRST202 = la API no encuentra la función (no se ha corrido el SQL o la API no recargó su esquema).
+      // P0001 / 42501 = validaciones y permisos que la propia función explica con un mensaje claro.
+      // 42703 / 42P01 = falta una columna o tabla en tu esquema: corre supabase/diagnostico_guardado.sql.
+      const textos = {
+        PGRST202: "La base de datos aún no tiene instalado el flujo de guardado (supabase/flujo_registro_automatico.sql).",
+        "42703": "A la base de datos le falta una columna que usa el guardado. Revisa supabase/diagnostico_guardado.sql.",
+        "42P01": "A la base de datos le falta una tabla que usa el guardado. Revisa supabase/diagnostico_guardado.sql.",
+      };
+      const propio = (error.code === "P0001" || error.code === "42501") && error.message;
+      return setMsg({ tipo: "error", texto: textos[error.code] || (propio ? error.message + "." : "No pudimos subir los datos. Intenta de nuevo.") });
     }
     setGuardadoId(data?.id || null);
     setEtapa("guardado");

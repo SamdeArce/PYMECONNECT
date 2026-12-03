@@ -285,6 +285,9 @@ grant execute on function public.guardar_mi_negocio(jsonb) to authenticated;
 
 commit;
 
+-- Avisar a la API (PostgREST) que hay funciones nuevas, para que la app las encuentre sin esperar
+notify pgrst, 'reload schema';
+
 -- Comprobación: triggers instalados
 select tgname as trigger, tgrelid::regclass as tabla
 from pg_trigger where tgname like 'pc_trg_%' order by 1;
