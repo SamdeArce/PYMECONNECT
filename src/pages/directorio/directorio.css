@@ -179,6 +179,25 @@
 .dr-caja h2 { margin-bottom: .6rem; }
 .dr-main .btn { border-radius: 14px; }
 .dr-main form.panel { border-radius: 22px; }
+
+/* Productos y servicios en la ficha: tarjetas con foto (la foto es opcional) */
+.dr-productos { margin: .4rem 0 1.6rem; }
+.dr-productos h2 { margin: 0 0 .8rem; }
+.dr-prod-rejilla { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); }
+.dr-prod { display: flex; flex-direction: column; border-radius: 20px; background: var(--soft); border: 1px solid var(--line); overflow: hidden; }
+.dr-prod-foto { aspect-ratio: 1 / 1; display: grid; place-items: center; background: var(--cream); font-size: 2.4rem; }
+:root[data-theme="dark"] .dr-prod-foto { background: #3a3122; }
+.dr-prod-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dr-prod-cuerpo { display: grid; gap: .2rem; padding: .7rem .85rem .85rem; }
+.dr-prod h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
+.dr-prod-precio { margin: 0; font-weight: 800; color: var(--olive); }
+:root[data-theme="dark"] .dr-prod-precio { color: var(--lime); }
+.dr-prod-desc { margin: 0; font-size: .88rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 599px) {
+  .dr-prod-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .dr-prod-cuerpo { padding: .55rem .65rem .7rem; }
+  .dr-prod h3 { font-size: .92rem; }
+}
 
 /* ── Responsivo ──────────────────────────────────────────────────────── */
 @media (min-width: 900px) {

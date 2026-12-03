@@ -72,6 +72,28 @@ export default function Comercio() {
             </button>
           </div>
 
+          {productos.length > 0 && (
+            <section className="dr-productos" aria-labelledby="titulo-productos">
+              <h2 id="titulo-productos">Productos y servicios</h2>
+              <ul className="dr-prod-rejilla">
+                {productos.map((p) => (
+                  <li key={p.id} className="dr-prod">
+                    <div className="dr-prod-foto">
+                      {p.imagen_url
+                        ? <img src={p.imagen_url} alt={p.nombre} loading="lazy" />
+                        : <span aria-hidden="true">{p.tipo === "servicio" ? "🛠" : "📦"}</span>}
+                    </div>
+                    <div className="dr-prod-cuerpo">
+                      <h3>{p.nombre}</h3>
+                      {p.precio != null && <p className="dr-prod-precio">${Number(p.precio).toFixed(2)}</p>}
+                      {p.descripcion && <p className="dr-prod-desc">{p.descripcion}</p>}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <Reporte comercioId={n.id} />
         </div>
 
@@ -85,17 +107,6 @@ export default function Comercio() {
               ))}
             </ul>
           </section>
-
-          {productos.length > 0 && (
-            <section className="dr-caja">
-              <h2>Productos y servicios</h2>
-              <ul className="lista">
-                {productos.map((p) => (
-                  <li key={p.id}><span>{p.nombre}</span><span>{p.precio != null && `$${Number(p.precio).toFixed(2)}`}</span></li>
-                ))}
-              </ul>
-            </section>
-          )}
         </aside>
       </div>
     </article>
