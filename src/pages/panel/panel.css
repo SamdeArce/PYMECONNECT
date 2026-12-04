@@ -208,3 +208,45 @@ button.pn-btn-oscuro:disabled { opacity: .6; cursor: not-allowed; }
 .pn-ent-qa li strong { display: block; font-size: .88rem; }
 .pn-ent-qa li span { display: block; }
 @media (max-width: 640px) { .pn-necesidades li { grid-template-columns: 1fr 2rem; } .pn-nec-barra { grid-column: 1 / -1; grid-row: 2; } }
+
+/* ── Ubicación ─────────────────────────────────────────────────────── */
+.ub-campo { margin-top: .8rem; }
+.ub-campo textarea { resize: vertical; }
+.ub-estado { display: flex; align-items: center; gap: .5rem; margin: 1rem 0; padding: .7rem .85rem; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); font-weight: 700; font-size: .9rem; }
+.ub-estado.ok { color: var(--ok); }
+.ub-sub { font-size: 1rem; font-weight: 800; margin: 1.2rem 0 .6rem; }
+.ub-nota { display: block; margin-top: .6rem; }
+.pn-card-cab .btn { display: inline-flex; align-items: center; gap: .4rem; }
+
+/* ── Perfil ────────────────────────────────────────────────────────── */
+.pf-form { margin-top: 1rem; }
+.pf-botones { margin-top: 1.2rem; }
+.pf-dos { align-items: start; }
+.pf-col { display: grid; gap: 1rem; align-content: start; }
+.pf-col > .pn-card { margin-top: 0; }
+.pf-lista { margin: .8rem 0 0; display: grid; gap: .55rem; }
+.pf-lista div { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: .55rem; border-bottom: 1px solid var(--line); }
+.pf-lista div:last-child { border-bottom: 0; padding-bottom: 0; }
+.pf-lista dt { color: var(--muted); }
+.pf-lista dd { margin: 0; font-weight: 800; text-align: right; }
+.pf-pass { display: grid; gap: .9rem; margin-top: .9rem; }
+.campo[readonly] { background: var(--soft); color: var(--muted); cursor: default; }
+
+/* ── Ayuda ─────────────────────────────────────────────────────────── */
+.ay-pasos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+.ay-paso { position: relative; display: grid; gap: .35rem; align-content: start; height: 100%; padding: 1rem; border-radius: 16px; border: 1px solid var(--line); background: var(--soft); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+.ay-paso:hover { border-color: var(--olive); transform: translateY(-2px); }
+.ay-paso:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
+.ay-paso .muted { font-size: .88rem; }
+.ay-num { position: absolute; top: .8rem; right: .9rem; font-weight: 800; font-size: .8rem; color: var(--muted); }
+.ay-ico { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--lime); color: #1f1a12; margin-bottom: .2rem; }
+.ay-faq { margin-top: .8rem; display: grid; gap: .5rem; }
+.ay-faq details { border: 1px solid var(--line); border-radius: 14px; background: var(--soft); }
+.ay-faq summary { cursor: pointer; list-style: none; padding: .85rem 2.6rem .85rem 1rem; font-weight: 800; position: relative; }
+.ay-faq summary::-webkit-details-marker { display: none; }
+.ay-faq summary::after { content: "+"; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.3rem; font-weight: 700; color: var(--olive); }
+.ay-faq details[open] summary::after { content: "−"; }
+.ay-faq summary:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; border-radius: 14px; }
+.ay-faq details p { margin: 0; padding: 0 1rem 1rem; line-height: 1.55; }
+.ay-consejos ul { margin: .8rem 0 0; padding-left: 1.2rem; display: grid; gap: .4rem; }
+@media (prefers-reduced-motion: reduce) { .ay-paso { transition: none; } .ay-paso:hover { transform: none; } }
