@@ -12,6 +12,9 @@ const MiNegocio = lazy(() => import("./pages/panel/MiNegocio.jsx")); // carga el
 import Catalogo from "./pages/panel/Catalogo.jsx";
 import Verificacion from "./pages/panel/Verificacion.jsx";
 import Proximamente from "./pages/panel/Proximamente.jsx";
+import Perfil from "./pages/panel/Perfil.jsx";
+import Ayuda from "./pages/panel/Ayuda.jsx";
+const Ubicacion = lazy(() => import("./pages/panel/Ubicacion.jsx")); // también usa el mapa (Leaflet)
 import AdminLayout from "./pages/admin/AdminLayout.jsx";
 import Resumen from "./pages/admin/Resumen.jsx";
 import Usuarios from "./pages/admin/Usuarios.jsx";
@@ -58,10 +61,10 @@ export default function App() {
             <Route index element={<Inicio />} />
             <Route path="negocio" element={<Suspense fallback={<p className="muted" role="status">Cargando…</p>}><MiNegocio /></Suspense>} />
             <Route path="productos" element={<Catalogo />} />
-            <Route path="ubicacion" element={<Proximamente titulo="Ubicación" />} />
+            <Route path="ubicacion" element={<Suspense fallback={<p className="muted" role="status">Cargando…</p>}><Ubicacion /></Suspense>} />
             <Route path="verificacion" element={<Verificacion />} />
-            <Route path="perfil" element={<Proximamente titulo="Perfil" />} />
-            <Route path="ayuda" element={<Proximamente titulo="Ayuda" />} />
+            <Route path="perfil" element={<Perfil />} />
+            <Route path="ayuda" element={<Ayuda />} />
             <Route path="*" element={<Proximamente titulo="Página no encontrada" />} />
           </Route>
         </Route>
