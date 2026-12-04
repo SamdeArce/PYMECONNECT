@@ -35,7 +35,7 @@ su comercio, su catálogo (productos mencionados, sin precio) y la entrevista. E
 
 1. Abre el archivo, cambia `CAMBIA_ESTA_CLAVE` por la contraseña inicial de esas cuentas.
 2. Pégalo en Supabase → SQL Editor → Run. Al final muestra una tabla de comprobación (12 filas).
-3. Las respuestas se consultan en `/#/admin/entrevistas` (solo administradores).
+3. El panel de administración ya no tiene apartado de entrevistas: las respuestas quedan solo en la tabla `entrevistas` de Supabase.
 
 Solo se cargan datos reales: 8 entrevistas con respuestas y, para Alcormia Coffee, Centro de Nutrición Mora,
 Dulces y Botanas Vale y Fresty, únicamente las observaciones del equipo (las "respuestas simuladas" del borrador no se cargan).

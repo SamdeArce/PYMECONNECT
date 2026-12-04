@@ -21,7 +21,6 @@ import Usuarios from "./pages/admin/Usuarios.jsx";
 import Comercios from "./pages/admin/Comercios.jsx";
 import Verificaciones from "./pages/admin/Verificaciones.jsx";
 import Reportes from "./pages/admin/Reportes.jsx";
-import Entrevistas from "./pages/admin/Entrevistas.jsx";
 
 const leer = (k, def) => { try { return localStorage.getItem(k) ?? def; } catch { return def; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
@@ -52,7 +51,6 @@ export default function App() {
             <Route path="comercios" element={<Comercios />} />
             <Route path="verificaciones" element={<Verificaciones />} />
             <Route path="reportes" element={<Reportes />} />
-            <Route path="entrevistas" element={<Entrevistas />} />
             <Route path="*" element={<Proximamente titulo="Página no encontrada" />} />
           </Route>
         </Route>
