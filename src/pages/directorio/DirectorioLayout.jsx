@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase, configurado } from "../../supabase.js";
 import { useFav } from "../../favoritos.jsx";
 import Sello from "../../components/Sello.jsx";
 import Icono from "../../components/Icono.jsx";
+import Accesibilidad from "../../components/Accesibilidad.jsx";
 import { iconoCat } from "../../lib/categorias.js";
 import "./directorio.css";
 
@@ -12,13 +13,15 @@ import "./directorio.css";
 // Carga una sola vez las categorías y el directorio y los comparte con las páginas hijas.
 const VISIBLES = 5;
 
-export default function DirectorioLayout({ oscuro, setOscuro, grande, setGrande }) {
+export default function DirectorioLayout({ prefs, setPrefs }) {
   const [cats, setCats] = useState([]);
   const [lista, setLista] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   const [abierto, setAbierto] = useState(false);
   const [verTodas, setVerTodas] = useState(false);
+  const [ajustes, setAjustes] = useState(false);
+  const cerrarAjustes = useCallback(() => setAjustes(false), []);
   const { ids } = useFav();
   const [params] = useSearchParams();
   const loc = useLocation();
@@ -136,12 +139,9 @@ export default function DirectorioLayout({ oscuro, setOscuro, grande, setGrande 
               <input type="search" value={q} onChange={(e) => buscar(e.target.value)}
                 placeholder="¿Qué estás buscando? Ej. pan, café" aria-label="Buscar comercios" />
             </form>
-            <div className="dr-ajustes" role="group" aria-label="Preferencias de lectura">
-              <button type="button" onClick={() => setGrande(!grande)} aria-pressed={grande}
-                aria-label="Texto grande" title={grande ? "Volver a texto normal" : "Texto grande"}><Icono n="texto" size={20} /></button>
-              <button type="button" onClick={() => setOscuro(!oscuro)} aria-pressed={oscuro}
-                aria-label="Modo oscuro" title={oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}><Icono n={oscuro ? "sol" : "luna"} size={20} /></button>
-            </div>
+            <button type="button" className="dr-btn-acc" onClick={() => setAjustes(true)} aria-haspopup="dialog" aria-expanded={ajustes}>
+              <Icono n="accesibilidad" size={22} /><span className="dr-btn-acc-txt">Accesibilidad</span>
+            </button>
             <Link to="/login" className="btn btn-primario dr-acceso-sup"><Icono n="negocio" /> Acceso comerciantes</Link>
           </header>
 
@@ -156,6 +156,7 @@ export default function DirectorioLayout({ oscuro, setOscuro, grande, setGrande 
           </main>
         </div>
       </div>
+      <Accesibilidad abierto={ajustes} cerrar={cerrarAjustes} prefs={prefs} setPrefs={setPrefs} />
     </div>
   );
 }

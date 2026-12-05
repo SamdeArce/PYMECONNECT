@@ -83,16 +83,15 @@
 .dr-buscar { flex: 1; max-width: 32rem; display: flex; align-items: center; gap: .6rem; min-height: 48px; padding: 0 1rem; border-radius: 999px; background: var(--soft); border: 1px solid var(--line); color: var(--muted); box-shadow: 0 2px 8px rgba(63,41,24,.06); }
 .dr-buscar:focus-within { border-color: var(--olive); box-shadow: 0 0 0 3px rgba(161,177,104,.4); }
 .dr-buscar input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: var(--ink); outline: none; min-height: 44px; }
-/* Preferencias de lectura (texto grande / modo oscuro) como iconos en la barra superior */
-.dr-ajustes { margin-left: auto; display: flex; gap: .4rem; flex: none; }
+/* Botón de accesibilidad en la barra superior (abre el panel de ajustes) */
 .dr-buscar { min-width: 0; }
-.dr-ajustes button {
-  width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
-  border: 1px solid var(--line); background: var(--soft); color: var(--ink); transition: background .2s, border-color .2s;
+.dr-btn-acc {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: .45rem; min-height: 46px; padding: 0 1rem 0 .8rem;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer;
+  transition: border-color .2s;
 }
-.dr-ajustes button:hover { border-color: var(--olive); }
-.dr-ajustes button[aria-pressed="true"] { background: var(--lime); border-color: var(--olive); color: #1f1a12; }
-.dr-ajustes button:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
+.dr-btn-acc:hover { border-color: var(--olive); }
+.dr-btn-acc:focus-visible { outline: 3px solid var(--olive); outline-offset: 2px; }
 .dr-acceso-sup { border-radius: 999px; }
 .dr-main { padding: .2rem clamp(1rem, 2.4vw, 1.8rem) 2.4rem; min-width: 0; }
 
@@ -221,8 +220,7 @@
 @media (max-width: 767px) {
   .dr-barra-sup .dr-acceso-sup { display: none; } /* más específico que .btn de styles.css, que se carga después */
   .dr-barra-sup { gap: .5rem; }
-  .dr-ajustes { gap: .3rem; }
-  .dr-ajustes button { width: 44px; height: 44px; }
+  .dr-btn-acc { min-height: 44px; }
   .dr-buscar { max-width: none; }
   .dr-encabezado { align-items: flex-start; }
   .dr-resumen { width: 100%; display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: .5rem; }
@@ -249,3 +247,19 @@
   .dr-tarjeta, .dr-lado, .dr-fav, .dr-esqueleto .dr-foto, .dr-esqueleto i { transition: none; animation: none; }
   .dr-tarjeta:hover { transform: none; }
 }
+
+/* En pantallas muy angostas el botón queda solo con el ícono (conserva su nombre para lectores de pantalla) */
+@media (max-width: 480px) {
+  .dr-btn-acc { width: 44px; padding: 0; justify-content: center; }
+  .dr-btn-acc-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Alto contraste: barra lateral negra con acentos amarillos */
+:root[data-theme="contrast"] .dr-app {
+  --lado: #000; --lado-tx: #fff; --lado-card: rgba(255,255,255,.14);
+  --lado-activo: #ffe14d; --lado-activo-tx: #000; --lado-linea: rgba(255,255,255,.55);
+  --fondo-app: #fff;
+}
+:root[data-theme="contrast"] .dr-app { background: #fff; }
+:root[data-theme="contrast"] .dr-marco { border: 2px solid #000; }
+:root[data-theme="contrast"] .dr-cat.vacia:not(.activo) { opacity: .8; }
