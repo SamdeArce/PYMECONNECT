@@ -21,8 +21,9 @@ import Usuarios from "./pages/admin/Usuarios.jsx";
 import Comercios from "./pages/admin/Comercios.jsx";
 import Verificaciones from "./pages/admin/Verificaciones.jsx";
 import Reportes from "./pages/admin/Reportes.jsx";
-import Entrevistas from "./pages/admin/Entrevistas.jsx";
+
 import { aplicarPrefs, leerPrefs } from "./lib/accesibilidad.js";
+
 
 export default function App() {
   // Preferencias de accesibilidad (letra, colores, animaciones, enlaces): se guardan en el navegador
@@ -45,7 +46,6 @@ export default function App() {
             <Route path="comercios" element={<Comercios />} />
             <Route path="verificaciones" element={<Verificaciones />} />
             <Route path="reportes" element={<Reportes />} />
-            <Route path="entrevistas" element={<Entrevistas />} />
             <Route path="*" element={<Proximamente titulo="Página no encontrada" />} />
           </Route>
         </Route>
