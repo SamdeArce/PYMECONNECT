@@ -9,6 +9,8 @@
 }
 * { box-sizing: border-box; }
 html { font-size: 16px; } html.texto-grande { font-size: 19px; }
+/* Tamaño de letra elegido en el panel de accesibilidad */
+html[data-texto="115"] { font-size: 18.4px; } html[data-texto="130"] { font-size: 20.8px; }
 body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, ui-sans-serif, system-ui, "Segoe UI", sans-serif; line-height: 1.5; }
 a { color: inherit; }
 h1 { font-size: 2rem; margin: .2rem 0 1rem; } h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
@@ -70,3 +72,19 @@ label { display: grid; gap: .3rem; font-weight: 700; }
 .lg-acciones { display: grid; grid-template-columns: 1fr 2fr; gap: .6rem; }
 .lg-secundario { min-height: 52px; border: 1px solid var(--line); border-radius: 12px; background: var(--page); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
 @media (max-width: 640px) { .fg-resumen > div { grid-template-columns: 1fr; gap: .1rem; } .lg-acciones { grid-template-columns: 1fr; } }
+
+/* ── Accesibilidad ─────────────────────────────────────────────────── */
+/* Alto contraste: blanco, negro y amarillo (contraste mayor a 7:1 en textos) */
+:root[data-theme="contrast"] {
+  --page: #ffffff; --soft: #ffffff; --cream: #f2f2f2; --ink: #000000; --muted: #1f1f1f;
+  --line: #000000; --brown: #000000; --brown-dark: #000000; --olive: #000000; --lime: #ffe14d;
+  --ok: #00591f; --mal: #a3000b;
+}
+:root[data-theme="contrast"] .btn-primario { border-width: 2px; }
+/* Reducir animaciones */
+html.sin-animaciones *, html.sin-animaciones *::before, html.sin-animaciones *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important; scroll-behavior: auto !important;
+}
+/* Subrayar enlaces (los botones con forma de botón no se subrayan) */
+html.subrayar-enlaces a:not(.btn):not(.dr-item):not(.dr-cat):not(.dr-marca):not(.pn-item) { text-decoration: underline; text-underline-offset: 3px; }

@@ -22,21 +22,16 @@ import Comercios from "./pages/admin/Comercios.jsx";
 import Verificaciones from "./pages/admin/Verificaciones.jsx";
 import Reportes from "./pages/admin/Reportes.jsx";
 
-const leer = (k, def) => { try { return localStorage.getItem(k) ?? def; } catch { return def; } };
-const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sin almacenamiento */ } };
+import { aplicarPrefs, leerPrefs } from "./lib/accesibilidad.js";
+
 
 export default function App() {
-  const [oscuro, setOscuro] = useState(leer("tema", "claro") === "oscuro");
+  // Preferencias de accesibilidad (letra, colores, animaciones, enlaces): se guardan en el navegador
+  const [prefs, setPrefs] = useState(leerPrefs);
   const { pathname } = useLocation();
   const pantallaCompleta = pathname === "/login" || pathname === "/registro" || pathname.startsWith("/panel") || pathname.startsWith("/admin");
-  const [grande, setGrande] = useState(leer("texto", "normal") === "grande");
 
-  useEffect(() => {
-    document.documentElement.dataset.theme = oscuro ? "dark" : "light";
-    document.documentElement.classList.toggle("texto-grande", grande);
-    guardar("tema", oscuro ? "oscuro" : "claro");
-    guardar("texto", grande ? "grande" : "normal");
-  }, [oscuro, grande]);
+  useEffect(() => aplicarPrefs(prefs), [prefs]);
 
   // Login y panel tienen su propio diseño de pantalla completa: sin encabezado público.
   if (pantallaCompleta) {
@@ -72,7 +67,7 @@ export default function App() {
 
   return (
     <Routes>
-      <Route element={<DirectorioLayout oscuro={oscuro} setOscuro={setOscuro} grande={grande} setGrande={setGrande} />}>
+      <Route element={<DirectorioLayout prefs={prefs} setPrefs={setPrefs} />}>
         <Route path="/" element={<Explorar />} />
         <Route path="/comercio" element={<Navigate to="/" replace />} />  {/* sin id no hay qué mostrar: vuelve al directorio */}
         <Route path="/comercio/:id" element={<Comercio />} />
