@@ -31,7 +31,13 @@ export async function subir(bucket, uid, file, opciones) {
   if (r.error) return { error: r.error };
   const ruta = `${uid}/${crypto.randomUUID()}.${EXT[r.tipo]}`;
   const { error } = await supabase.storage.from(bucket).upload(ruta, file, { contentType: r.tipo, upsert: false, cacheControl: "3600" });
-  if (error) return { error: "No pudimos subir el archivo. Intenta de nuevo." };
+  if (error) {
+    // La base limita cuántos archivos puede subir cada usuario (60 fotos / 15 documentos): avisamos con claridad
+    const limite = /row-level security|policy|403|Unauthorized/i.test(`${error.message} ${error.statusCode ?? ""}`);
+    return { error: limite
+      ? "No pudimos subir el archivo. Es posible que hayas llegado al límite de archivos de tu cuenta; si necesitas más espacio, contacta al administrador."
+      : "No pudimos subir el archivo. Intenta de nuevo." };
+  }
   const url = bucket === BUCKET_FOTOS ? supabase.storage.from(bucket).getPublicUrl(ruta).data.publicUrl : null;
   return { ruta, url };
 }

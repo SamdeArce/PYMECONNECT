@@ -42,7 +42,11 @@ export default function Catalogo() {
       ? await supabase.from("productos").update(datos).eq("id", form.id)
       : await supabase.from("productos").insert({ ...datos, comercio_id: n.id, activo: true });
     setOcupado(false);
-    if (error) { console.error("[catalogo]", error); return aviso("error", "No pudimos guardar. Intenta de nuevo."); }
+    if (error) {
+      console.error("[catalogo]", error);
+      // P0001 = mensaje propio de la base (por ejemplo, el máximo de 100 productos por negocio)
+      return aviso("error", error.code === "P0001" && error.message ? error.message + "." : "No pudimos guardar. Intenta de nuevo.");
+    }
     aviso("ok", form.id ? "Cambios guardados." : "Agregado al catálogo.");
     setForm(null); refrescar();
   }
